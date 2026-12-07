@@ -18,10 +18,10 @@ Chaque étape indique l'agent à utiliser (voir `.claude/models.md`) et se termi
 
 Ces choix bloquent la suite du projet (modèle de données, fixtures, textes) : **à trancher avant l'étape 4**.
 
-- [ ] Choisir la **famille d'instruments** (remplacer `[VOTRE CHOIX]` dans le `README.md`).
-- [ ] Définir le **public cible**.
-- [ ] Lister les **langues étrangères** de la future traduction (peut attendre l'étape 13).
-- [ ] Reporter ces décisions dans `.claude/MEMORY.md` (section « Décisions »).
+- [x] Choisir la **famille d'instruments** (remplacer `[VOTRE CHOIX]` dans le `README.md`) : batterie et percussions.
+- [x] Définir le **public cible** : passionnés de musique, de batterie et de percussions.
+- [x] Lister les **langues étrangères** de la future traduction : anglais, néerlandais, espagnol (français = langue principale).
+- [x] Reporter ces décisions dans `.claude/MEMORY.md` (section « Décisions ») — fait le 2026-12-03.
 - [x] Ajouter un `.gitattributes` (fins de ligne LF).
 - [x] Mettre à jour le « Point de reprise » de `.claude/MEMORY.md` (fait le 2026-11-27, branche `feature/03-install-prerequis`).
 
@@ -29,54 +29,54 @@ Ces choix bloquent la suite du projet (modèle de données, fixtures, textes) : 
 
 **Agent :** `devops` (Sonnet)
 
-- [ ] `compose.yaml` avec les 5 services : `nginx`, `php` (8.5-fpm), `database` (MariaDB 11.4), `phpmyadmin`, `mailer` (Mailpit).
-- [ ] Dossier `docker/` : `Dockerfile` PHP (extensions `intl`, `pdo_mysql`, `gd`/`imagick` pour Liip, `opcache`, Composer), configuration Nginx.
-- [ ] Volumes persistants pour la base, healthcheck MariaDB.
-- [ ] Ports : site `8000`, phpMyAdmin `8080`, Mailpit `8025`.
-- [ ] Attention WSL : travailler dans le système de fichiers Linux (`/home/...`), pas dans `/mnt/c/...` (performances et droits).
-- [ ] Vérification : `docker compose up -d --build` puis `docker compose ps` (tous les services `healthy` / `running`).
+- [x] `compose.yaml` avec les 5 services : `nginx`, `php` (8.5-fpm), `database` (MariaDB 11.4), `phpmyadmin`, `mailer` (Mailpit).
+- [x] Dossier `docker/` : `Dockerfile` PHP (extensions `intl`, `pdo_mysql`, `gd`/`imagick` pour Liip, `opcache`, Composer), configuration Nginx.
+- [x] Volumes persistants pour la base, healthcheck MariaDB.
+- [x] Ports : site `8000`, phpMyAdmin `8080`, Mailpit `8025`.
+- [x] Attention WSL : travailler dans le système de fichiers Linux (`/home/...`), pas dans `/mnt/c/...` (performances et droits).
+- [x] Vérification : `docker compose up -d --build` puis `docker compose ps` (tous les services `healthy` / `running`).
 
 ## Étape 2 — Squelette Symfony 7.4 LTS
 
 **Agent :** `dev-symfony` (Sonnet)
 
-- [ ] Générer le squelette `--webapp` **dans le conteneur `php`**.
-- [ ] Configurer `.env` / `.env.local` : `DATABASE_URL` (MariaDB 11.4), `MAILER_DSN` (Mailpit).
-- [ ] Vérifier que `http://localhost:8000` affiche la page d'accueil Symfony.
-- [ ] Ne jamais committer `.env.local` ni de secrets.
+- [x] Générer le squelette `--webapp` **dans le conteneur `php`**.
+- [x] Configurer `.env` / `.env.local` : `DATABASE_URL` (MariaDB 11.4), `MAILER_DSN` (Mailpit).
+- [x] Vérifier que `http://localhost:8000` affiche la page d'accueil Symfony.
+- [x] Ne jamais committer `.env.local` ni de secrets.
 
 ## Étape 3 — Installation des bundles
 
 **Agent :** `dev-symfony` (Sonnet)
 
-- [ ] `vich/uploader-bundle`, `liip/imagine-bundle`
-- [ ] `easycorp/easyadmin-bundle` (v5)
-- [ ] `symfony/ux-twig-component`, `symfony/ux-live-component`, `symfony/ux-turbo`
-- [ ] `symfony/workflow`
-- [ ] En `--dev` : `doctrine/doctrine-fixtures-bundle`, `zenstruck/foundry`
-- [ ] Lints : `lint:container`, `lint:twig`, `lint:yaml` (via `verificateur`).
+- [x] `vich/uploader-bundle`, `liip/imagine-bundle`
+- [x] `easycorp/easyadmin-bundle` (v5)
+- [x] `symfony/ux-twig-component`, `symfony/ux-live-component`, `symfony/ux-turbo`
+- [x] `symfony/workflow`
+- [x] En `--dev` : `doctrine/doctrine-fixtures-bundle`, `zenstruck/foundry`
+- [x] Lints : `lint:container`, `lint:twig`, `lint:yaml` (via `verificateur`).
 
 ## Étape 4 — Modèle de données
 
 **Agents :** `architecte` (Opus) → `dev-symfony` → `migrations` → `verificateur`
 
-- [ ] Faire concevoir le schéma par `architecte` (et le documenter dans `docs/architecture/database-schema.md`).
-- [ ] Entités prévues : `User`, `Product` (et éventuellement une catégorie / un type d'instrument, à décider), `Order`, `OrderItem`.
-- [ ] Règles à respecter (CLAUDE.md §4.1) :
+- [x] Faire concevoir le schéma par `architecte` (et le documenter dans `docs/architecture/database-schema.md`).
+- [x] Entités prévues : `User`, `Product` (et éventuellement une catégorie / un type d'instrument, à décider), `Order`, `OrderItem`.
+- [x] Règles à respecter (CLAUDE.md §4.1) :
   - UUIDv7 pour `Product`, `Order`, `User` ;
   - montants en **centimes (`int`)**, jamais de `float` ;
   - `imageFilename` en `VARCHAR(255)`, jamais de BLOB ;
   - `OrderItem` = snapshot immuable (`productName`, `productImage`, `unitPriceInCents`).
-- [ ] Enum `App\Enum\OrderStatus` (BackedEnum).
-- [ ] Migrations uniquement (`make:migration` + `doctrine:migrations:migrate`), jamais de `schema:update --force`.
+- [x] Enum `App\Enum\OrderStatus` (BackedEnum).
+- [x] Migrations uniquement (`make:migration` + `doctrine:migrations:migrate`), jamais de `schema:update --force`.
 
 ## Étape 5 — Données de démo
 
 **Agent :** `testeur` (Sonnet) — propriétaire des factories / stories Foundry
 
-- [ ] Factories Foundry pour chaque entité, avec des données réalistes pour la famille d'instruments choisie.
-- [ ] Story de démo + `doctrine:fixtures:load -n`.
-- [ ] Quelques images de démo dans `public/uploads/products/`.
+- [x] Factories Foundry pour chaque entité, avec des données réalistes pour la famille d'instruments choisie.
+- [x] Story de démo + `doctrine:fixtures:load -n`.
+- [x] Quelques images de démo dans `public/uploads/products/`.
 
 ## Étape 6 — Catalogue (front public)
 
