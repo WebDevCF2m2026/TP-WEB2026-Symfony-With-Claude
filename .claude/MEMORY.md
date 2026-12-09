@@ -4,13 +4,10 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 ## Point de reprise
 
-- **2026-11-30** — Branche `feature/04-update-doc`. Dépôt toujours en pré-installation : documentation et configuration uniquement (`README.md`, `CLAUDE.md`, `PLAN.md`, `RESUME.md`, `PREREQUIS.md`, `.gitattributes`, `.gitignore`, `.claude/`, `documentation-dev/`). Chaîne de traçabilité des agents normalisée et testée deux fois (fiches du 2026-11-30 dans `documentation-dev/`, modèle `_modele.md`). `.gitignore` complété (secrets `.env.local`, `vendor/`, `var/`, uploads). Environnement vérifié : Docker 29.9.3 opérationnel, Compose v5.7.1, ports 8000/8080/8025/3306 libres. Aucun squelette Symfony, aucun `compose.yaml`, aucun test. Prochaine étape : étape 0 (décisions) puis étape 1 (stack Docker, agent `devops`) de `PLAN.md`.
+- **2026-12-09** — Branche `feature/11-authentification`. Étape 7 close : connexion `/connexion`, déconnexion `POST /deconnexion`, inscription `/inscription`, `/compte` ; correctifs d'audit (limiteur d'inscription, unicité email, verrou, en-têtes nginx) ; assets AssetMapper servis via Symfony (404 corrigé). 150 tests verts. Prochaine étape : étape 8 (panier Symfony UX Live, agents `architecte` si besoin → `dev-symfony` → `testeur`).
 
 ## À faire
 
-- [ ] Créer la stack Docker de dev (`compose.yaml` : `nginx`, `php` 8.5-fpm, `database` MariaDB 11.4, `phpmyadmin`, `mailer` Mailpit) — agent `devops`
-- [ ] Générer le squelette Symfony 7.4 LTS `--webapp` — agent `dev-symfony`
-- [ ] Installer les bundles de la stack (Vich, Liip, EasyAdmin 5, Symfony UX, fixtures + Foundry)
 - [ ] Rédiger `docs/devops/docker-setup.md` et `docs/architecture/overview.md` — agent `redacteur-docs`
 - [ ] Mettre en place la CI GitHub Actions (préproduction)
 
@@ -19,9 +16,46 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - Fixtures de démo : `doctrine/doctrine-fixtures-bundle` + `zenstruck/foundry` (2026-11-26).
 - Poste de dev : PHP 8.4 minimum, Composer et Symfony CLI aussi installés dans WSL pour l'outillage local ; le projet s'exécute toujours dans Docker (commandes via `docker compose exec php`, pas de `symfony serve`) (2026-11-27).
 - Traçabilité : la session principale (jamais un sous-agent) rédige une fiche `documentation-dev/` par action ou enchaînement, selon `_modele.md`, à partir des comptes rendus « Fin de mission » normalisés des agents ; `redacteur-docs` se limite à `docs/` et `README.md` (2026-11-30).
+- Famille d'instruments : **batterie et percussions** (choix reporté depuis le `README.md`) (2026-12-03).
+- Public cible : **passionnés de musique, de batterie et de percussions** (choix reporté depuis le `README.md`) (2026-12-03).
+- Langues : **français** (langue principale) ; traduction ultérieure en **anglais, néerlandais, espagnol** (2026-12-03).
+- Nommage des branches : `feature/NN-description` en minuscules (ex. `feature/06-symfony`) ; exception assumée : `Feature/05docker` conservée telle quelle (2026-12-03).
+- Modèle de données (ADR 0001) : catégories avec sous-catégories, `Category` auto-référencée sur 2 niveaux maximum, clé entière, slug unique, `position` ; un produit se rattache uniquement à une sous-catégorie ; suppressions de catégorie en `RESTRICT` (2026-12-03).
+- Clés : UUIDv7 affecté dans le constructeur (`BINARY(16)`) pour `User`, `Product`, `Order` ; entier auto-incrémenté pour `Category` et `OrderItem` ; tables `customer_order` et `app_user` ; référence lisible `CMD-AAAAMMJJ-XXXXXX` (ADR 0001, 2026-12-03).
+- `OrderItem` immuable (`readOnly: true`, `readonly`, créée par `Order::addProduct()` à l'état `cart` seulement) ; `product_id` en `SET NULL` ; Vich `delete_on_update` / `delete_on_remove` à `false` pour garder les images des snapshots ; désactivation (`isActive`) préférée à la suppression de produit (ADR 0001, 2026-12-03).
+- Statut de commande : `OrderStatus` (enum string) stocké dans `status`, écrit par le workflow via `marking_store: { type: method, property: marking }` (`getMarking()` / `setMarking()` réservés au workflow) ; aucune méthode `setStatus()` ; test d'architecture interdisant `->setMarking(` dans `src/` (ADR 0001, 2026-12-03).
+- Commande : compte obligatoire (`customer` non nul) ; adresse de livraison saisie au checkout et copiée sur `customer_order` (colonnes `shipping_*` nullables + objet valeur `ShippingAddress`), modifiable seulement en `cart`, exigée par une garde du workflow sur `checkout` ; pas de carnet d'adresses ; `User` avec prénom / nom obligatoires ; `Product::brand` texte indexé, sans entité `Brand` (ADR 0001, 2026-12-03).
+- Commandes dans le conteneur : toujours `docker compose exec -u app php ...` (sans `-u app`, exec tourne en root et crée des fichiers appartenant à root) (2026-12-03).
+- `declare(strict_types=1);` : dérogation pour les fichiers régénérés par Flex (`config/bundles.php`, `config/preload.php`, `config/reference.php`) ; obligatoire partout ailleurs (2026-12-03).
+- Recettes Flex `recipes-contrib` non autorisées : la configuration de Vich et Liip est écrite à la main (`config/bundles.php`, `config/packages/`, `config/routes/`) (2026-12-03).
+- Base de test `app_test` : créée par `docker/database/init/01-test-db.sql` (monté dans `/docker-entrypoint-initdb.d`, droits de `app` limités à `app_test`) ; sur un volume déjà initialisé, appliquer le script à la main (2026-12-03).
+- Données de démo : stories Foundry déterministes dans `src/Story/` (`AppStory` → `CatalogStory`, `UserStory`), images générées avec GD au chargement (aucune image téléchargée ni versionnée), `AppFixtures` réduite à l'appel de `AppStory` ; comptes `admin@demo.test` (ROLE_ADMIN) et clients `claire|thomas|amina@demo.test`, mot de passe factice `demo1234` (2026-12-07).
+- Purge des fixtures : purger dev/test suspendant `FOREIGN_KEY_CHECKS` (décoration du purger du bundle) à cause de la FK auto-référencée `category.parent_id` ; `--purge-with-truncate` inutilisable (2026-12-07).
+- Miniatures : nginx `location ^~ /media/cache/` vers Symfony ; WebP natif Liip (`webp.generate: true`, pas de `format` dans les filter sets) ; dans Twig : `('uploads/products/' ~ imageFilename)|imagine_filter('product_thumb')` (2026-12-07).
+- Fin de chaque étape : la session principale fournit toujours, en plus du message de commit, le bloc complet de commandes pour mettre en ligne et tout synchroniser (commit, push, pull request, mise à jour de `main` après fusion, nettoyage des branches, nouvelle branche, synchronisation de l'environnement Docker)) ; **ne jamais supprimer la branche distante avant la fusion** (sa suppression ferme la PR sans fusion, incident PR #6 du 2026-12-07) : fusionner d'abord (`gh pr merge --merge --delete-branch` ou sur GitHub), vérifier `gh pr view --json state` = `MERGED`, puis seulement mettre à jour `main` et nettoyer (2026-12-07).
+- Catalogue : routes `app_home`, `app_catalogue`, `app_catalogue_category`, `app_product_show` ; pagination sans dépendance (`Doctrine Paginator` → `App\Catalogue\ProductPage`) ; paramètres de requête invalides (DTO `CatalogueQuery`) → 400 ; produit inactif → 404 ; nom affiché du site : « Rythme & Frappe » (2026-12-07).
+- Authentification : provider entité `email` ; `form_login` + CSRF stateless (`authenticate`), logout POST + CSRF (`logout`) ; `remember_me` 1 semaine ; `login_throttling` 5 / 15 min avec `symfony/lock` (`LOCK_DSN=flock`) ; limiteur `registration` 5 / heure / IP (1000 en test) → 429 ; `ROLE_ADMIN` → `ROLE_USER` ; `access_control` + `#[IsGranted]` en défense en profondeur ; mot de passe 12–4096 + `PasswordStrength` medium, pas de `NotCompromisedPassword` (appel externe) ; `default_locale: fr` (2026-12-09).
+- Tests CSRF : `tests/Functional/CsrfAwareTrait.php` (en-tête `Origin` same-origin + champ `csrf-token`) à réutiliser pour les formulaires suivants (2026-12-09).
+- nginx : en-têtes de sécurité via `docker/nginx/security-headers.conf` (inclus dans `server` ; un `location` qui déclare son propre `add_header` doit refaire l'include) ; `location ^~ /assets/` vers Symfony en dev (2026-12-09).
 
 ## Points ouverts
 
-- Famille d'instruments de musique : **à définir** (`[VOTRE CHOIX]` dans le README) — ne pas inventer.
-- Public cible : **à définir** — ne pas inventer.
-- Langues étrangères de la future traduction : **à définir**.
+- `imagick` non installé (PECL incertain sur PHP 8.5) : `gd` avec webp suffit pour LiipImagine ; à réévaluer si besoin.
+- Image Mailpit en `axllent/mailpit:latest` : à épingler sur une version précise (reproductibilité, CI).
+- `composer.json` : `name` / `description` non renseignés (`composer validate` en mode publication) — sans gravité.
+- `config/routes/easyadmin.yaml` charge `easyadmin.routes` sans Dashboard : aucune route exposée pour l'instant, à revérifier à l'étape 11.
+- Traduction des données (noms / descriptions de catégories et produits en en, nl, es) : stratégie à décider à l'étape Traduction (ADR 0001).
+- Liste des pays livrés (BE, FR, NL, ES…) pour l'adresse de livraison : à fixer à l'étape 9.
+- `Product::initializeStock(int)` (ajoutée par `dev-symfony`) permet de fixer librement le stock (≥ 0) : équivaut à un `setStock`, à confirmer ou restreindre à l'étape 11 (EasyAdmin).
+- Umask : php-fpm écrit en 0666 (le CLI `-u app` est déjà en 0022) ; `process.umask` refusé par FPM, `auto_prepend_file` sans effet, et Liip force ses dossiers en 0777. Piste : entrypoint lançant php-fpm après `umask 0022` (agent `devops`). Risque faible (fichiers ignorés par git, dev).
+- Dépréciations LiipImagine 2.19 (`FilterExtension`, `FilterTrait`) visibles en prod : à surveiller lors des mises à jour.
+- `docs/devops/docker-setup.md` devra documenter le script d'init de la base de test et la commande manuelle pour un volume existant.
+- Redirection Liip dépendante de l'en-tête `Accept` : vérifier / ajouter `Vary: Accept` si un cache partagé (CDN, proxy) est placé devant (préproduction).
+- `CatalogueController::show()` teste `isActive()` lui-même (petite exception aux contrôleurs maigres) : envisager un `MapEntity(expr: ...)` ou une méthode de repository `findActive()` si d'autres règles de visibilité apparaissent.
+- Avant le checkout (étape 9) : vérification d'email (`isVerified` exigé au checkout, ex. `symfonycasts/verify-email-bundle`) — audit B3.
+- Avant la préproduction (étape 13), bloquants de l'audit : P1 `trusted_proxies` / `trusted_headers` ; P2 `APP_ENV=prod`, `APP_DEBUG=0`, `--no-dev` (le profiler stocke les mots de passe) ; P3 jamais de fixtures (`admin@demo.test` public) ; P4 `trusted_hosts`, `server_name`, HSTS, CSP. Lier MariaDB / phpMyAdmin / Mailpit à `127.0.0.1` si réseau partagé.
+- Réinitialisation de mot de passe (`symfonycasts/reset-password-bundle`) et pages CGU / confidentialité (case `agreeTerms` sans lien) : avant la préproduction.
+- Étape 11 : ajouter les tests 403 / redirection de connexion sur `/admin` (aujourd'hui 404, aucune route) et `#[IsGranted('ROLE_ADMIN')]` sur le Dashboard.
+- Préfixe de langue (étape Traduction) : réécrire les motifs `access_control` (`^/compte`, `^/admin`).
+- Énumération de comptes (« existe déjà » à l'inscription, délai de réponse du login) acceptée pour la démo, atténuée par les limiteurs.
+- Base `app_test` partagée : ne jamais lancer deux suites PHPUnit en parallèle (agents simultanés) ; si elle est corrompue (« Unknown database », « Table already exists ») : `doctrine:database:drop --force --if-exists`, `doctrine:database:create`, `doctrine:migrations:migrate -n`, tous en `--env=test`.
