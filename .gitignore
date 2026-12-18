@@ -19,3 +19,24 @@
 # PHPUnit
 /.phpunit.cache/
 /phpunit.xml
+
+# Surcharge locale Docker Compose
+compose.override.yaml
+
+# Secrets Symfony de production (clé de déchiffrement)
+/config/secrets/prod/prod.decrypt.private.php
+
+# Dépendances AssetMapper importées localement
+/assets/vendor/
+
+# Dumps de base de données
+*.sql
+*.sql.gz
+*.dump
+
+# Clés et certificats
+*.pem
+*.key
+
+# Métadonnées Windows (WSL)
+*:Zone.Identifier

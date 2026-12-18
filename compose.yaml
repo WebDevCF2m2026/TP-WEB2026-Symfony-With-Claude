@@ -1,0 +1,71 @@
+# Stack Docker de développement — TAMBO
+# Surcharge locale possible via compose.override.yaml (non commité, lu automatiquement).
+# Les variables TAMBO_* ont des valeurs par défaut de DEV ; ne jamais y mettre de vrai secret.
+name: tambo
+
+services:
+  nginx:
+    image: nginx:1.28-alpine
+    ports:
+      - "127.0.0.1:8000:80"
+    volumes:
+      - ./:/var/www/html:ro
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - php
+    restart: unless-stopped
+
+  php:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      args:
+        UID: ${TAMBO_UID:-1000}
+        GID: ${TAMBO_GID:-1000}
+    volumes:
+      - ./:/var/www/html
+    depends_on:
+      database:
+        condition: service_healthy
+    restart: unless-stopped
+
+  database:
+    image: mariadb:11.4
+    environment:
+      MARIADB_ROOT_PASSWORD: ${TAMBO_DB_ROOT_PASSWORD:-root_dev}
+      MARIADB_DATABASE: ${TAMBO_DB_NAME:-tambo}
+      MARIADB_USER: ${TAMBO_DB_USER:-tambo}
+      MARIADB_PASSWORD: ${TAMBO_DB_PASSWORD:-tambo_dev}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - database_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+
+  phpmyadmin:
+    image: phpmyadmin:5.2
+    environment:
+      PMA_HOST: database
+      UPLOAD_LIMIT: 64M
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      database:
+        condition: service_healthy
+    restart: unless-stopped
+
+  mailer:
+    image: axllent/mailpit:v1.21
+    ports:
+      - "127.0.0.1:8025:8025"   # interface web ; SMTP 1025 réservé au réseau interne
+    restart: unless-stopped
+
+volumes:
+  database_data:

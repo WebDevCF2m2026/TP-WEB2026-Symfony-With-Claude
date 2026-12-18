@@ -4,9 +4,30 @@ Création d'un site d'e-commerce factice sur les instruments de musique pour les
 
 ## Projet instruments de musique
 
-Choix de la famille ou des sortes d'instruments :
+Le site fictif s'appelle **TAMBO** et porte le slogan : « Le rythme entre vos mains. »
 
-[VOTRE CHOIX]
+TAMBO est une boutique e-commerce fictive spécialisée dans les **percussions du monde**, destinée aux musiciens débutants et confirmés. Les instruments proposés sont :
+
+- Djembés
+- Darboukas
+- Cajóns
+- Bongos
+- Congas
+- Tambourins
+- Bendirs
+- Handpans
+
+## Identité graphique
+
+| Couleur | Code hexadécimal |
+|---------|------------------|
+| Noir charbon | `#171717` |
+| Blanc cassé | `#F7F5F0` |
+| Terracotta | `#C65D36` |
+| Sable | `#D8C3A5` |
+| Brun foncé | `#49352A` |
+
+Direction artistique : moderne, chaleureuse, premium, minimaliste et responsive.
 
 ## Liste des commandes claudes
 
@@ -23,12 +44,12 @@ Choix de la famille ou des sortes d'instruments :
 
 # E-Commerce Sandbox (Symfony 7.4 LTS)
 
-**Objectif** : Présentation d'une famille d'instruments de musique [VOTRE CHOIX] Ce dépôt contient une plateforme e-commerce factice (sandbox / démonstrateur technique) construite avec **Symfony 7.4 LTS**.
+**Objectif** : Présentation d'une famille d'instruments de musique : les percussions du monde (boutique TAMBO). Ce dépôt contient une plateforme e-commerce factice (sandbox / démonstrateur technique) construite avec **Symfony 7.4 LTS**.
 L'objectif est de produire un code de qualité production (architecture propre, typage strict, transactions ACID) tout en simulant les processus externes lourds (paiement, expédition, emails).
 
-**Public cible** : Passionnés de musique et [VOTRE CHOIX].
+**Public cible** : Passionnés de musique : musiciens débutants et confirmés.
 
-**Langue du projet** : Ce projet se fait entièrement en français : code (commentaires, messages de validation, noms de commits), documentation, et échanges. Par contre, il sera dans un second temps mis en dans des langues étrangères [anglais, Espagnol etc... ou  VOS CHOIX]
+**Langue du projet** : Ce projet se fait entièrement en français : code (commentaires, messages de validation, noms de commits), documentation, et échanges. Par contre, il sera dans un second temps traduit dans des langues étrangères : anglais et espagnol d'Amérique latine.
 
 **Stack** : Symfony 7.4 LTS --webapp | PHP 8.5 | MariaDB 11.4 | Docker en development | ImportMap | AssetMapper | Symfony UX.
 
